@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 
 const BookmarkScreen: React.FC = () => {
   return (
-    <View>
+    <View className="flex-1 items-center justify-center">
       <Text className="text-xl font-bold text-blue-500">BookMarkScreen</Text>
     </View>
   );

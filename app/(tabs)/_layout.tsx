@@ -48,8 +48,8 @@ export default function TabLayout() {
         name="create"
         options={{
           headerShown: false,
-          tabBarIcon: ({ size, color }) => (
-            <Ionicons name="add-circle" size={size} color={color} />
+          tabBarIcon: ({ size }) => (
+            <Ionicons name="add-circle" size={size} color={COLORS.primary} />
           ),
         }}
       />
