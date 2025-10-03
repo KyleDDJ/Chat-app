@@ -1,54 +1,75 @@
+import { COLORS } from "@/constants/Colors";
+import AntDesign from "@expo/vector-icons/AntDesign";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import Octicons from "@expo/vector-icons/Octicons";
 import { Tabs } from "expo-router";
 
 export default function TabLayout() {
   return (
     <Tabs
       initialRouteName="index"
-      //   screenOptions={{
-      //     tabBarActiveTintColor: COLORS.white,
-      //     tabBarInactiveTintColor: COLORS.gray400,
-      //     tabBarStyle: {
-      //       position: "absolute",
-      //       bottom: 0,
-      //       left: 0,
-      //       right: 0,
-      //       borderTopLeftRadius: 30,
-      //       borderTopRightRadius: 30,
-      //       backgroundColor: COLORS.leafy_green2,
-      //       height: 75,
-      //       borderTopWidth: 0,
-      //       paddingBottom: 5,
-      //       elevation: 5,
-      //     },
-      //     tabBarItemStyle: {
-      //       paddingTop: 12,
-      //       paddingBottom: 5,
-      //     },
-      //     tabBarLabelStyle: {
-      //       marginTop: 4,
-      //       fontSize: 12,
-      //     },
-      //   }}
+      screenOptions={{
+        tabBarShowLabel: false,
+        tabBarActiveTintColor: COLORS.primary,
+        tabBarInactiveTintColor: COLORS.grey,
+        tabBarStyle: {
+          position: "absolute",
+          borderTopWidth: 0,
+          backgroundColor: COLORS.background,
+          paddingBottom: 8,
+          height: 60,
+          elevation: 0,
+        },
+        tabBarItemStyle: {
+          paddingTop: 12,
+          paddingBottom: 5,
+        },
+      }}
     >
       <Tabs.Screen
         name="index"
-        options={{ title: "Home", headerShown: false }}
+        options={{
+          headerShown: false,
+          tabBarIcon: ({ size, color }) => (
+            <Octicons name="home-fill" size={size} color={color} />
+          ),
+        }}
       />
       <Tabs.Screen
         name="bookmark"
-        options={{ title: "Bookmark", headerShown: false }}
+        options={{
+          headerShown: false,
+          tabBarIcon: ({ size, color }) => (
+            <Ionicons name="bookmark" size={size} color={color} />
+          ),
+        }}
       />
       <Tabs.Screen
         name="create"
-        options={{ title: "Create", headerShown: false }}
+        options={{
+          headerShown: false,
+          tabBarIcon: ({ size, color }) => (
+            <Ionicons name="add-circle" size={size} color={color} />
+          ),
+        }}
       />
       <Tabs.Screen
         name="notification"
-        options={{ title: "Notif", headerShown: false }}
+        options={{
+          headerShown: false,
+          tabBarIcon: ({ size, color }) => (
+            <AntDesign name="heart" size={size} color={color} />
+          ),
+        }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: "Profile", headerShown: false }}
+        options={{
+          headerShown: false,
+          tabBarIcon: ({ size, color }) => (
+            <Ionicons name="person-circle-outline" size={size} color={color} />
+          ),
+        }}
       />
     </Tabs>
   );

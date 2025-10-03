@@ -1,8 +1,8 @@
-import HomeScreen from "@/screens/HomeScreen";
+import HomePageScreen from "@/screens/HomePageScreen";
 import React from "react";
 
 const index = () => {
-  return <HomeScreen />;
+  return <HomePageScreen />;
 };
 
 export default index;
