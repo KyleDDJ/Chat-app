@@ -6,4 +6,6 @@ export const COLORS = {
   surfaceLight: "#2A2A2A",
   white: "#FFFFFF",
   grey: "#9CA3AF",
+  semi_transparent_green: "#4ADE8026",
+  red: "#ff0000ff"
 } as const
