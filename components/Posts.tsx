@@ -141,6 +141,7 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
             ? require("@/assets/background/def-img.jpg")
             : { uri: post.imageUrl }
         }
+        placeholder={{ blurhash: "LEHC4WWB2yk8pyoJadR*.7kCMdnj" }}
         style={{ width: width, height: width }}
         contentFit="cover"
         transition={200}
