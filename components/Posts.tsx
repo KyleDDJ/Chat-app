@@ -48,11 +48,13 @@ interface PostsState {
 const Posts: React.FC<PostsProps> = ({ post }) => {
   const { width } = Dimensions.get("window");
   const [is_liked, setIsLiked] = useState(post.isLiked);
+  const [is_bookmarked, setIsBookmarked] = useState(post.isLiked);
   const [likes_count, setLikesCount] = useState(post.likes);
   const [comments_count, setCommentsCount] = useState(post.comments);
   const [show_comments, setShowComments] = useState(false);
 
   const toggleLike = useMutation(api.posts.toggleLike);
+  const toggleBookmark = useMutation(api.bookmarks.toggleBookmark);
 
   const handleLikeToggle = async () => {
     try {
@@ -62,6 +64,11 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
     } catch (error) {
       console.error("Error toggling like:", error);
     }
+  };
+
+  const handleBookmark = async () => {
+    const newIsBookmarked = await toggleBookmark({ postId: post._id });
+    setIsBookmarked(newIsBookmarked);
   };
 
   /* State Management */
@@ -135,8 +142,12 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
             />
           </TouchableOpacity>
         </View>
-        <TouchableOpacity>
-          <Ionicons name={"bookmark-outline"} size={24} color={COLORS.white} />
+        <TouchableOpacity onPress={handleBookmark}>
+          <Ionicons
+            name={is_bookmarked ? "bookmark" : "bookmark-outline"}
+            size={24}
+            color={is_bookmarked ? COLORS.secondary : COLORS.white}
+          />
         </TouchableOpacity>
       </View>
 
