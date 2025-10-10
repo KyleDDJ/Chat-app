@@ -48,7 +48,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
   /* Render methods */
   const renderHeader = () => (
     <View className="flex-row justify-between items-center px-4 py-3 border-b border-surface w-full">
-      <Text className="text-[24px] font-jet text-primary">spotlight</Text>
+      <Text className="text-[24px] font-jet text-primary">Agsasao</Text>
       <TouchableOpacity onPress={handleSignOut}>
         <Ionicons name="log-out-outline" size={24} color={COLORS.white} />
       </TouchableOpacity>

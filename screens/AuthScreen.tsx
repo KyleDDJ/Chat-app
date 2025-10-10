@@ -39,7 +39,7 @@ const AuthScreen: React.FC = () => {
           className="text-[42px] font-bold mb-2 tracking-[0.5px]"
           style={{ color: COLORS.primary, fontFamily: "JetBrainsMono-Medium" }}
         >
-          spotlight
+          Agsasao
         </Text>
         <Text
           className="text-[16px] lowercase tracking-[1px]"

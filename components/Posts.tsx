@@ -9,10 +9,12 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation } from "convex/react";
+import { formatDistanceToNow } from "date-fns";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { Dimensions, Text, TouchableOpacity, View } from "react-native";
+import CommentsModal from "./CommentsModal";
 
 /* Types */
 interface PostsProps {
@@ -47,6 +49,8 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   const { width } = Dimensions.get("window");
   const [is_liked, setIsLiked] = useState(post.isLiked);
   const [likes_count, setLikesCount] = useState(post.likes);
+  const [comments_count, setCommentsCount] = useState(post.comments);
+  const [show_comments, setShowComments] = useState(false);
 
   const toggleLike = useMutation(api.posts.toggleLike);
 
@@ -68,7 +72,7 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   /*
    * DOCU: Handle image load error and trigger fallback display.
    * Last Updated At: October 10 2025
-   * @author Master
+   * @author Kyle
    */
   const handleImageError = useCallback(() => {
     console.warn("Post image failed to load, showing fallback image.");
@@ -123,7 +127,7 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
               color={is_liked ? COLORS.red : COLORS.white}
             />
           </TouchableOpacity>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => setShowComments(true)}>
             <Ionicons
               name={"chatbubble-outline"}
               size={24}
@@ -148,11 +152,26 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
             <Text className="text-lg text-white flex-1">{post.caption}</Text>
           </View>
         )}
-        <TouchableOpacity>
-          <Text className="text-grey">View all 2 comments</Text>
-        </TouchableOpacity>
-        <Text className="text-grey text-xs mt-1">2 hours ago</Text>
+
+        {comments_count > 0 && (
+          <TouchableOpacity onPress={() => setShowComments(true)}>
+            <Text className="text-grey">
+              View all {comments_count} comments
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        <Text className="text-grey text-xs mt-1">
+          {formatDistanceToNow(post._creationTime, { addSuffix: true })}
+        </Text>
       </View>
+
+      <CommentsModal
+        postId={post._id}
+        visible={show_comments}
+        onClose={() => setShowComments(false)}
+        onCommentAdded={() => setCommentsCount(prev => prev + 1)}
+      />
     </View>
   );
 
