@@ -8,6 +8,9 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
+      fontFamily: {
+        jet: ["JetBrainsMono-Medium"],
+      },
       colors: {
         primary: "#4ADE80",
         secondary: "#2DD4BF",

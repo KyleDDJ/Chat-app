@@ -3,7 +3,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "convex/react";
 import { Stack } from "expo-router";
 import React, { useEffect } from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 /* Import components */
@@ -42,7 +48,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
   /* Render methods */
   const renderHeader = () => (
     <View className="flex-row justify-between items-center px-4 py-3 border-b border-surface w-full">
-      <Text className="text-[24px] font-jetbrains text-primary">spotlight</Text>
+      <Text className="text-[24px] font-jet text-primary">spotlight</Text>
       <TouchableOpacity onPress={handleSignOut}>
         <Ionicons name="log-out-outline" size={24} color={COLORS.white} />
       </TouchableOpacity>
@@ -59,14 +65,6 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         <Story key={story.id} story={story} />
       ))}
     </ScrollView>
-  );
-
-  const renderPosts = () => (
-    <>
-      {posts?.map(post => (
-        <Posts key={post._id} post={post} />
-      ))}
-    </>
   );
 
   const renderEmptyState = () => (
@@ -103,13 +101,14 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
       />
       <SafeAreaView className="flex-1 bg-background">
         {renderHeader()}
-        <ScrollView
+        <FlatList
+          data={posts}
+          keyExtractor={item => item._id}
+          renderItem={({ item }) => <Posts post={item} />}
+          ListHeaderComponent={renderStories}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 100 }}
-        >
-          {renderStories()}
-          {renderPosts()}
-        </ScrollView>
+        />
       </SafeAreaView>
     </>
   );
