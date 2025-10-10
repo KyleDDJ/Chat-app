@@ -105,7 +105,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         {renderHeader()}
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerClassName="pb-24"
+          contentContainerStyle={{ paddingBottom: 100 }}
         >
           {renderStories()}
           {renderPosts()}

@@ -1,63 +1,174 @@
+/*
+ * DOCU: Posts component responsible for rendering a single post with author info and image.
+ * Last Updated At: October 10 2025
+ * @author Master
+ */
+
 import { COLORS } from "@/constants/Colors";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import { Ionicons } from "@expo/vector-icons";
+import { useMutation } from "convex/react";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Dimensions, Text, TouchableOpacity, View } from "react-native";
 
-export default function Posts({ post }: { post: any }) {
+/* Types */
+interface PostsProps {
+  post: {
+    _id: Id<"posts">;
+    imageUrl: string;
+    caption?: string;
+    likes: number;
+    comments: number;
+    _creationTime: number;
+    isLiked: boolean;
+    isBookmarked: boolean;
+    author: {
+      _id: string;
+      username: string;
+      image: string;
+    };
+  };
+}
+
+interface PostsState {
+  has_image_error: boolean;
+}
+
+/*
+ * DOCU: Posts - Renders author info, image, and options for each post.
+ * @param post: The post object containing author details and image URL
+ * Last Updated At: October 10 2025
+ * @author Kyle
+ */
+const Posts: React.FC<PostsProps> = ({ post }) => {
   const { width } = Dimensions.get("window");
-  const [image_error, setImageError] = useState(false);
+  const [is_liked, setIsLiked] = useState(post.isLiked);
+  const [likes_count, setLikesCount] = useState(post.likes);
 
-  return (
-    <View style={{ marginBottom: 16 }}>
-      <View className="flex-row itemx-center justify-between p-3">
-        <Link href={"/(tabs)/notification"} asChild>
-          <TouchableOpacity className="flex-row items-center">
-            <Image
-              source={{ uri: post.author.image }}
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                marginRight: 8,
-              }}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-              transition={200}
-            />
-            <Text className="text-sm font-semibold text-white">
-              {post?.author?.username || "Unknown User"}
-            </Text>
-          </TouchableOpacity>
-        </Link>
+  const toggleLike = useMutation(api.posts.toggleLike);
 
-        <TouchableOpacity>
-          <Ionicons name="ellipsis-horizontal" size={20} color={COLORS.white} />
+  const handleLikeToggle = async () => {
+    try {
+      const newIsLiked = await toggleLike({ postId: post._id });
+      setIsLiked(newIsLiked);
+      setLikesCount(prev => prev + (newIsLiked ? 1 : -1));
+    } catch (error) {
+      console.error("Error toggling like:", error);
+    }
+  };
+
+  /* State Management */
+  const [post_state, setPostState] = useState<PostsState>({
+    has_image_error: false,
+  });
+
+  /*
+   * DOCU: Handle image load error and trigger fallback display.
+   * Last Updated At: October 10 2025
+   * @author Master
+   */
+  const handleImageError = useCallback(() => {
+    console.warn("Post image failed to load, showing fallback image.");
+    setPostState({ has_image_error: true });
+  }, []);
+
+  /* Render Methods */
+  const renderAuthorSection = () => (
+    <View className={authorContainerStyles}>
+      <Link href={"/(tabs)/notification"} asChild>
+        <TouchableOpacity className={authorTouchableStyles}>
+          <Image
+            source={{ uri: post?.author?.image }}
+            style={{ width: 32, height: 32, borderRadius: 16 }}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={200}
+          />
+          <Text className={authorNameStyles}>
+            {post?.author?.username || "Unknown User"}
+          </Text>
         </TouchableOpacity>
+      </Link>
 
-        {/* <TouchableOpacity>
-          <Ionicons name="trash-outline" size={20} color={COLORS.primary} />
-        </TouchableOpacity> */}
-      </View>
+      <TouchableOpacity>
+        <Ionicons name="ellipsis-horizontal" size={20} color={COLORS.white} />
+      </TouchableOpacity>
+    </View>
+  );
+
+  const renderPostWithInfo = () => (
+    <View className="flex-col px-1">
       <Image
         source={
-          image_error
-            ? require("@/assets/background/auth-bg-3.png")
+          post_state.has_image_error
+            ? require("@/assets/background/def-img.jpg")
             : { uri: post.imageUrl }
         }
-        style={{
-          width: width,
-          height: width,
-        }}
+        style={{ width: width, height: width }}
         contentFit="cover"
         transition={200}
         cachePolicy="memory-disk"
-        onError={() => {
-          console.warn("Post image failed to load, showing fallback");
-          setImageError(true);
-        }}
+        onError={handleImageError}
       />
+
+      <View className="flex-row justify-between items-center px-2 py-4">
+        <View className="flex-row items-center gap-3">
+          <TouchableOpacity onPress={handleLikeToggle}>
+            <Ionicons
+              name={is_liked ? "heart" : "heart-outline"}
+              size={24}
+              color={is_liked ? COLORS.red : COLORS.white}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity>
+            <Ionicons
+              name={"chatbubble-outline"}
+              size={24}
+              color={COLORS.white}
+            />
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity>
+          <Ionicons name={"bookmark-outline"} size={24} color={COLORS.white} />
+        </TouchableOpacity>
+      </View>
+
+      <View className="px-2">
+        <Text className="text-white font-600 text-lg mb-2">
+          {likes_count > 0 ? `${likes_count} likes` : "No likes yet"}
+        </Text>
+        {post.caption && (
+          <View className="flex-row mb-2">
+            <Text className="text-lg font-600 text-white mb-2 mr-2">
+              {post.author.username}
+            </Text>
+            <Text className="text-lg text-white flex-1">{post.caption}</Text>
+          </View>
+        )}
+        <TouchableOpacity>
+          <Text className="text-grey">View all 2 comments</Text>
+        </TouchableOpacity>
+        <Text className="text-grey text-xs mt-1">2 hours ago</Text>
+      </View>
     </View>
   );
-}
+
+  return (
+    <View className={containerStyles}>
+      {renderAuthorSection()}
+      {renderPostWithInfo()}
+    </View>
+  );
+};
+
+/* NativeWind Tailwind Styles */
+const containerStyles = "mb-4";
+const authorContainerStyles = "flex-row items-center justify-between p-3";
+const authorTouchableStyles = "flex-row items-center";
+const authorNameStyles = "text-sm font-semibold text-white ml-2";
+
+export default Posts;
+export type { PostsProps };
