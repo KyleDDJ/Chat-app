@@ -7,8 +7,9 @@
 import { COLORS } from "@/constants/Colors";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { useUser } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { formatDistanceToNow } from "date-fns";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
@@ -53,8 +54,16 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   const [comments_count, setCommentsCount] = useState(post.comments);
   const [show_comments, setShowComments] = useState(false);
 
+  const { user } = useUser();
+
+  const currentUser = useQuery(
+    api.users.getUserByClerkId,
+    user ? { clerkId: user.id } : "skip"
+  );
+
   const toggleLike = useMutation(api.posts.toggleLike);
   const toggleBookmark = useMutation(api.bookmarks.toggleBookmark);
+  const deletePost = useMutation(api.posts.deletePost);
 
   const handleLikeToggle = async () => {
     try {
@@ -69,6 +78,14 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   const handleBookmark = async () => {
     const newIsBookmarked = await toggleBookmark({ postId: post._id });
     setIsBookmarked(newIsBookmarked);
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deletePost({ postId: post._id });
+    } catch (error) {
+      console.error("Error deleting post:", error);
+    }
   };
 
   /* State Management */
@@ -104,9 +121,15 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
         </TouchableOpacity>
       </Link>
 
-      <TouchableOpacity>
-        <Ionicons name="ellipsis-horizontal" size={20} color={COLORS.white} />
-      </TouchableOpacity>
+      {post.author._id === currentUser?._id ? (
+        <TouchableOpacity onPress={handleDelete}>
+          <Ionicons name="trash-outline" size={20} color={COLORS.red} />
+        </TouchableOpacity>
+      ) : (
+        <TouchableOpacity>
+          <Ionicons name="ellipsis-horizontal" size={20} color={COLORS.white} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 
