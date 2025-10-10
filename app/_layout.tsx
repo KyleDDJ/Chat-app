@@ -1,6 +1,6 @@
+import InitialLayout from "@/components/InitailLayout";
 import { COLORS } from "@/constants/Colors";
 import ClerkAndConvexProviders from "@/providers/ClerkAndConvexProviders";
-import InitialLayout from "@/screens/InitailLayout";
 import React from "react";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import "./globals.css";

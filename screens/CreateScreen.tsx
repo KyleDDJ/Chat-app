@@ -3,14 +3,13 @@ import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation } from "convex/react";
-// import { Image } from "expo-image";
+import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -165,7 +164,9 @@ const CreateScreen: React.FC = () => {
               >
                 <Image
                   source={{ uri: selected_image }}
-                  className="w-full h-full"
+                  style={{ width: "100%", height: "100%" }}
+                  contentFit="cover"
+                  placeholder={{ blurhash: "LEHC4WWB2yk8pyoJadR*.7kCMdnj" }}
                 />
                 <TouchableOpacity
                   onPress={pickImage}
@@ -187,7 +188,8 @@ const CreateScreen: React.FC = () => {
                 <View className="flex-row items-start">
                   <Image
                     source={{ uri: user?.imageUrl }}
-                    className="w-9 h-9 rounded-full mr-3"
+                    style={{ width: 36, height: 36, borderRadius: 18 }}
+                    contentFit="cover"
                   />
                   <TextInput
                     className="flex-1 text-white text-base pt-2 min-h-[40px]"
