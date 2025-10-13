@@ -17,12 +17,9 @@ export const createPost = mutation({
   handler: async (ctx, args) => {
     const currentUser = await getAuthenticatedUser(ctx);
 
-    const imageUrl = await ctx.storage.getUrl(args.storageId);
-    if (!imageUrl) throw new Error("Image not found");
-
     const postId = await ctx.db.insert("posts", {
       userId: currentUser._id,
-      imageUrl,
+      imageUrl: "", 
       storageId: args.storageId,
       caption: args.caption,
       likes: 0,
@@ -48,14 +45,8 @@ export const getFeedPosts = query({
       posts.map(async (post) => {
         const postAuthor = (await ctx.db.get(post.userId))!;
 
-        // Generate fresh URL from storageId - THIS IS THE KEY FIX!
         const imageUrl = await ctx.storage.getUrl(post.storageId);
-
-        // Debug logging
-        console.log("Post ID:", post._id);
-        console.log("Storage ID:", post.storageId);
-        console.log("Generated URL:", imageUrl);
-
+        
         const like = await ctx.db
           .query("likes")
           .withIndex("by_user_and_post", (q) =>
@@ -72,7 +63,8 @@ export const getFeedPosts = query({
 
         return {
           _id: post._id,
-          imageUrl: imageUrl!, // Fresh URL generated on each query
+          imageUrl: imageUrl || "",
+          storageId: post.storageId, 
           caption: post.caption,
           likes: post.likes,
           comments: post.comments,
@@ -108,19 +100,16 @@ export const toggleLike = mutation({
     if (!post) throw new Error("Post not found");
 
     if (existing) {
-      //remove like
       await ctx.db.delete(existing._id);
       await ctx.db.patch(post._id, { likes: post.likes - 1 });
-      return false; //unliked
+      return false;
     } else {
-      //add like
       await ctx.db.insert("likes", {
         userId: currentUser._id,
         postId: args.postId,
       });
       await ctx.db.patch(post._id, { likes: post.likes + 1 });
 
-      //if not my post, create notification
       if (currentUser._id !== post.userId) {
         await ctx.db.insert("notifications", {
           receiverId: post.userId,
@@ -130,7 +119,7 @@ export const toggleLike = mutation({
         });
       }
 
-      return true; //liked
+      return true;
     }
   },
 });
@@ -143,11 +132,9 @@ export const deletePost = mutation({
     const post = await ctx.db.get(args.postId);
     if (!post) throw new Error("Post not found");
 
-    // verify ownership
     if (post.userId !== currentUser._id)
       throw new Error("Not authorized to delete this post");
 
-    // delete associated likes
     const likes = await ctx.db
       .query("likes")
       .withIndex("by_post", (q) => q.eq("postId", args.postId))
@@ -157,7 +144,6 @@ export const deletePost = mutation({
       await ctx.db.delete(like._id);
     }
 
-    // delete associated comments
     const comments = await ctx.db
       .query("comments")
       .withIndex("by_post", (q) => q.eq("postId", args.postId))
@@ -167,7 +153,6 @@ export const deletePost = mutation({
       await ctx.db.delete(comment._id);
     }
 
-    // delete associated bookmarks
     const bookmarks = await ctx.db
       .query("bookmarks")
       .withIndex("by_post", (q) => q.eq("postId", args.postId))
@@ -186,13 +171,9 @@ export const deletePost = mutation({
       await ctx.db.delete(notification._id);
     }
 
-    // delete the storage file
     await ctx.storage.delete(post.storageId);
-
-    // delete the post
     await ctx.db.delete(args.postId);
 
-    // decrement user's post count by 1
     await ctx.db.patch(currentUser._id, {
       posts: Math.max(0, (currentUser.posts || 1) - 1),
     });
@@ -204,7 +185,9 @@ export const getPostsByUser = query({
     userId: v.optional(v.id("users")),
   },
   handler: async (ctx, args) => {
-    const user = args.userId ? await ctx.db.get(args.userId) : await getAuthenticatedUser(ctx);
+    const user = args.userId 
+      ? await ctx.db.get(args.userId) 
+      : await getAuthenticatedUser(ctx);
 
     if (!user) throw new Error("User not found");
 
@@ -213,6 +196,13 @@ export const getPostsByUser = query({
       .withIndex("by_user", (q) => q.eq("userId", args.userId || user._id))
       .collect();
 
-    return posts;
+    const postsWithUrls = await Promise.all(
+      posts.map(async (post) => ({
+        ...post,
+        imageUrl: (await ctx.storage.getUrl(post.storageId))!,
+      }))
+    );
+
+    return postsWithUrls;
   },
 });

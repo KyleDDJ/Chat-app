@@ -51,25 +51,26 @@ const CreateScreen: React.FC = () => {
 
       const uploadUrl = await generateUploadUrl();
 
-      const formData = new FormData();
-      formData.append("file", {
-        uri: selected_image,
-        name: "upload.jpg",
-        type: "image/jpeg",
-      } as any);
+      const imageResponse = await fetch(selected_image);
+      const imageBlob = await imageResponse.blob();
 
-      const response = await fetch(uploadUrl, {
+      const uploadResponse = await fetch(uploadUrl, {
         method: "POST",
-        body: formData,
         headers: {
-          "Content-Type": "multipart/form-data",
+          "Content-Type": imageBlob.type || "image/jpeg",
         },
+        body: imageBlob,
       });
 
-      if (!response.ok) throw new Error("Upload failed");
+      if (!uploadResponse.ok) {
+        throw new Error(`Upload failed: ${uploadResponse.statusText}`);
+      }
 
-      const { storageId } = await response.json();
+      const { storageId } = await uploadResponse.json();
 
+      console.log("Upload successful, storageId:", storageId);
+
+      // Create the post
       await createPost({ storageId, caption });
 
       setSelectedImage(null);
@@ -77,7 +78,8 @@ const CreateScreen: React.FC = () => {
 
       router.push("/(tabs)");
     } catch (error) {
-      console.log("Error sharing post:", error);
+      console.error("Error sharing post:", error);
+      alert("Failed to share post. Please try again.");
     } finally {
       setIsSharing(false);
     }

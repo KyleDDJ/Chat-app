@@ -1,9 +1,3 @@
-/*
- * DOCU: Posts component responsible for rendering a single post with author info and image.
- * Last Updated At: October 10 2025
- * @author Master
- */
-
 import { COLORS } from "@/constants/Colors";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -13,15 +7,15 @@ import { useMutation, useQuery } from "convex/react";
 import { formatDistanceToNow } from "date-fns";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Dimensions, Text, TouchableOpacity, View } from "react-native";
 import CommentsModal from "./CommentsModal";
 
-/* Types */
 interface PostsProps {
   post: {
     _id: Id<"posts">;
     imageUrl: string;
+    storageId?: Id<"_storage">;
     caption?: string;
     likes: number;
     comments: number;
@@ -36,29 +30,34 @@ interface PostsProps {
   };
 }
 
-interface PostsState {
-  has_image_error: boolean;
-}
-
-/*
- * DOCU: Posts - Renders author info, image, and options for each post.
- * @param post: The post object containing author details and image URL
- * Last Updated At: October 10 2025
- * @author Kyle
- */
 const Posts: React.FC<PostsProps> = ({ post }) => {
   const { width } = Dimensions.get("window");
+  const [imageUrl, setImageUrl] = useState(post.imageUrl);
+  const [imageError, setImageError] = useState(false);
+  const [imageKey, setImageKey] = useState(0); // Force re-render
 
-  // ADD THIS DEBUG LOG
-  console.log("Posts component received:", {
-    postId: post._id,
-    imageUrl: post.imageUrl,
-    imageUrlType: typeof post.imageUrl,
-    imageUrlStartsWith: post.imageUrl?.substring(0, 50),
-  });
+  // Debug logging
+  useEffect(() => {
+    console.log("=== POSTS COMPONENT ===");
+    console.log("Post ID:", post._id);
+    console.log("Storage ID:", post.storageId);
+    console.log("Image URL:", post.imageUrl);
+    console.log("URL length:", post.imageUrl?.length);
+    console.log("URL valid:", post.imageUrl?.startsWith("http"));
+    console.log("======================");
+  }, [post._id, post.imageUrl]);
+
+  // Update imageUrl when post.imageUrl changes
+  useEffect(() => {
+    if (post.imageUrl && post.imageUrl !== imageUrl) {
+      setImageUrl(post.imageUrl);
+      setImageError(false);
+      setImageKey(prev => prev + 1); // Force image reload
+    }
+  }, [post.imageUrl]);
 
   const [is_liked, setIsLiked] = useState(post.isLiked);
-  const [is_bookmarked, setIsBookmarked] = useState(post.isLiked);
+  const [is_bookmarked, setIsBookmarked] = useState(post.isBookmarked);
   const [likes_count, setLikesCount] = useState(post.likes);
   const [comments_count, setCommentsCount] = useState(post.comments);
   const [show_comments, setShowComments] = useState(false);
@@ -74,9 +73,6 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   const toggleBookmark = useMutation(api.bookmarks.toggleBookmark);
   const deletePost = useMutation(api.posts.deletePost);
 
-  /*
-   * DOCU: Handles toggling like status and updating like count accordingly.
-   */
   const handleLikeToggle = async () => {
     try {
       const newIsLiked = await toggleLike({ postId: post._id });
@@ -92,9 +88,6 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
     setIsBookmarked(newIsBookmarked);
   };
 
-  /*
-   * DOCU: Handles deleting a post if the current user is the author.
-   */
   const handleDelete = async () => {
     try {
       await deletePost({ postId: post._id });
@@ -103,31 +96,17 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
     }
   };
 
-  /* State Management */
-  const [post_state, setPostState] = useState<PostsState>({
-    has_image_error: false,
-  });
+  const handleImageError = useCallback((error: any) => {
+    console.log("=== IMAGE LOAD ERROR ===");
+    console.log("Error:", JSON.stringify(error, null, 2));
+    console.log("Post ID:", post._id);
+    console.log("Attempted URL:", imageUrl);
+    console.log("=======================");
+    setImageError(true);
+  }, [post._id, imageUrl]);
 
-  /*
-   * DOCU: Handle image load error and trigger fallback display.
-   * Last Updated At: October 10 2025
-   * @author Kyle
-   */
-  const handleImageError = useCallback(
-    (error: any) => {
-      console.log("=== IMAGE ERROR DETAILS ===");
-      console.log("Error object:", JSON.stringify(error, null, 2));
-      console.log("Post ID:", post._id);
-      console.log("Image URL:", post.imageUrl);
-      console.log("==========================");
-      setPostState({ has_image_error: true });
-    },
-    [post._id, post.imageUrl]
-  );
-
-  /* Render Methods */
   const renderAuthorSection = () => (
-    <View className={authorContainerStyles}>
+    <View className="flex-row items-center justify-between p-3">
       <Link
         href={
           currentUser?._id === post.author._id
@@ -139,7 +118,7 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
         }
         asChild
       >
-        <TouchableOpacity className={authorTouchableStyles}>
+        <TouchableOpacity className="flex-row items-center">
           <Image
             source={{ uri: post?.author?.image }}
             style={{ width: 32, height: 32, borderRadius: 16 }}
@@ -147,7 +126,7 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
             cachePolicy="memory-disk"
             transition={200}
           />
-          <Text className={authorNameStyles}>
+          <Text className="text-sm font-semibold text-white ml-2">
             {post?.author?.username || "Unknown User"}
           </Text>
         </TouchableOpacity>
@@ -165,27 +144,28 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
     </View>
   );
 
-  /*
-   * DOCU: Renders the post image along with like, comment, and bookmark options.
-   * Last Updated At: October 10 2025
-   * @author Kyle
-   */
   const renderPostWithInfo = () => (
     <View className="flex-col px-1">
-      <Image
-        source={
-          post_state.has_image_error
-            ? require("@/assets/background/def-img.jpg")
-            : { uri: post.imageUrl }
-        }
-        placeholder={{ blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj" }}
-        style={{ width: width, height: width }}
-        contentFit="cover"
-        transition={200}
-        cachePolicy="none" // Changed from "memory-disk"
-        onError={handleImageError}
-        recyclingKey={post._id} // Add unique key
-      />
+      {imageUrl && !imageError ? (
+        <Image
+          key={`post-image-${post._id}-${imageKey}`}
+          source={{ uri: imageUrl }}
+          placeholder={{ blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj" }}
+          style={{ width: width, height: width }}
+          contentFit="cover"
+          transition={200}
+          cachePolicy="none"
+          onError={handleImageError}
+        />
+      ) : (
+        <View 
+          style={{ width: width, height: width }} 
+          className="bg-surface justify-center items-center"
+        >
+          <Ionicons name="image-outline" size={48} color={COLORS.grey} />
+          <Text className="text-grey mt-2">Image unavailable</Text>
+        </View>
+      )}
 
       <View className="flex-row justify-between items-center px-2 py-4">
         <View className="flex-row items-center gap-3">
@@ -198,7 +178,7 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setShowComments(true)}>
             <Ionicons
-              name={"chatbubble-outline"}
+              name="chatbubble-outline"
               size={24}
               color={COLORS.white}
             />
@@ -249,18 +229,12 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   );
 
   return (
-    <View className={containerStyles}>
+    <View className="mb-4">
       {renderAuthorSection()}
       {renderPostWithInfo()}
     </View>
   );
 };
-
-/* NativeWind Tailwind Styles */
-const containerStyles = "mb-4";
-const authorContainerStyles = "flex-row items-center justify-between p-3";
-const authorTouchableStyles = "flex-row items-center";
-const authorNameStyles = "text-sm font-semibold text-white ml-2";
 
 export default Posts;
 export type { PostsProps };
