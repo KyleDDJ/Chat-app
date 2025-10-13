@@ -3,23 +3,16 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "convex/react";
 import { Stack } from "expo-router";
 import React, { useEffect } from "react";
-import {
-  FlatList,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 /* Import components */
 import { Loader } from "@/components/Loader";
 import Posts from "@/components/Posts";
-import Story from "@/components/Story";
 
 /* Import constants */
+import Stories from "@/components/Stories";
 import { COLORS } from "@/constants/Colors";
-import { STORIES } from "@/constants/MockData";
 import { api } from "@/convex/_generated/api";
 
 /* Types */
@@ -53,18 +46,6 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         <Ionicons name="log-out-outline" size={24} color={COLORS.white} />
       </TouchableOpacity>
     </View>
-  );
-
-  const renderStories = () => (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      className="py-3 border-b border-surface"
-    >
-      {STORIES.map(story => (
-        <Story key={story.id} story={story} />
-      ))}
-    </ScrollView>
   );
 
   const renderEmptyState = () => (
@@ -105,7 +86,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
           data={posts}
           keyExtractor={item => item._id}
           renderItem={({ item }) => <Posts post={item} />}
-          ListHeaderComponent={renderStories}
+          ListHeaderComponent={Stories}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 100 }}
         />

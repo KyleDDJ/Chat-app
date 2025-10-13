@@ -8,34 +8,34 @@ export const generateUploadUrl = mutation(async (ctx) => {
   return await ctx.storage.generateUploadUrl();
 });
 
-export const createPost = mutation ({
+export const createPost = mutation({
   args: {
     caption: v.optional(v.string()),
     storageId: v.id("_storage"),
   },
 
-  handler: async (ctx,args) => {
-	const currentUser = await getAuthenticatedUser(ctx);
+  handler: async (ctx, args) => {
+    const currentUser = await getAuthenticatedUser(ctx);
 
-	const imageUrl = await ctx.storage.getUrl(args.storageId);
-	if (!imageUrl) throw new Error ("Image not found")
+    const imageUrl = await ctx.storage.getUrl(args.storageId);
+    if (!imageUrl) throw new Error("Image not found");
 
-	const postId = await ctx.db.insert("posts", {
-		userId: currentUser._id,
-		imageUrl,
-		storageId: args.storageId,
-		caption: args.caption,
-		likes: 0,
-		comments: 0,
-	})
+    const postId = await ctx.db.insert("posts", {
+      userId: currentUser._id,
+      imageUrl,
+      storageId: args.storageId,
+      caption: args.caption,
+      likes: 0,
+      comments: 0,
+    });
 
-	await ctx.db.patch(currentUser._id, {
-		posts: currentUser.posts + 1,
-	})
+    await ctx.db.patch(currentUser._id, {
+      posts: currentUser.posts + 1,
+    });
 
-	return postId;
-  }
-})
+    return postId;
+  },
+});
 
 export const getFeedPosts = query({
   handler: async (ctx) => {
@@ -47,6 +47,14 @@ export const getFeedPosts = query({
     const postsWithInfo = await Promise.all(
       posts.map(async (post) => {
         const postAuthor = (await ctx.db.get(post.userId))!;
+
+        // Generate fresh URL from storageId - THIS IS THE KEY FIX!
+        const imageUrl = await ctx.storage.getUrl(post.storageId);
+
+        // Debug logging
+        console.log("Post ID:", post._id);
+        console.log("Storage ID:", post.storageId);
+        console.log("Generated URL:", imageUrl);
 
         const like = await ctx.db
           .query("likes")
@@ -63,7 +71,12 @@ export const getFeedPosts = query({
           .first();
 
         return {
-          ...post,
+          _id: post._id,
+          imageUrl: imageUrl!, // Fresh URL generated on each query
+          caption: post.caption,
+          likes: post.likes,
+          comments: post.comments,
+          _creationTime: post._creationTime,
           author: {
             _id: postAuthor?._id,
             username: postAuthor?.username,
@@ -106,7 +119,7 @@ export const toggleLike = mutation({
         postId: args.postId,
       });
       await ctx.db.patch(post._id, { likes: post.likes + 1 });
-      
+
       //if not my post, create notification
       if (currentUser._id !== post.userId) {
         await ctx.db.insert("notifications", {
@@ -119,8 +132,8 @@ export const toggleLike = mutation({
 
       return true; //liked
     }
-  }
-})
+  },
+});
 
 export const deletePost = mutation({
   args: { postId: v.id("posts") },
@@ -131,7 +144,8 @@ export const deletePost = mutation({
     if (!post) throw new Error("Post not found");
 
     // verify ownership
-    if (post.userId !== currentUser._id) throw new Error("Not authorized to delete this post");
+    if (post.userId !== currentUser._id)
+      throw new Error("Not authorized to delete this post");
 
     // delete associated likes
     const likes = await ctx.db

@@ -48,6 +48,15 @@ interface PostsState {
  */
 const Posts: React.FC<PostsProps> = ({ post }) => {
   const { width } = Dimensions.get("window");
+
+  // ADD THIS DEBUG LOG
+  console.log("Posts component received:", {
+    postId: post._id,
+    imageUrl: post.imageUrl,
+    imageUrlType: typeof post.imageUrl,
+    imageUrlStartsWith: post.imageUrl?.substring(0, 50),
+  });
+
   const [is_liked, setIsLiked] = useState(post.isLiked);
   const [is_bookmarked, setIsBookmarked] = useState(post.isLiked);
   const [likes_count, setLikesCount] = useState(post.likes);
@@ -65,6 +74,9 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   const toggleBookmark = useMutation(api.bookmarks.toggleBookmark);
   const deletePost = useMutation(api.posts.deletePost);
 
+  /*
+   * DOCU: Handles toggling like status and updating like count accordingly.
+   */
   const handleLikeToggle = async () => {
     try {
       const newIsLiked = await toggleLike({ postId: post._id });
@@ -80,6 +92,9 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
     setIsBookmarked(newIsBookmarked);
   };
 
+  /*
+   * DOCU: Handles deleting a post if the current user is the author.
+   */
   const handleDelete = async () => {
     try {
       await deletePost({ postId: post._id });
@@ -98,10 +113,17 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
    * Last Updated At: October 10 2025
    * @author Kyle
    */
-  const handleImageError = useCallback(() => {
-    console.warn("Post image failed to load, showing fallback image.");
-    setPostState({ has_image_error: true });
-  }, []);
+  const handleImageError = useCallback(
+    (error: any) => {
+      console.log("=== IMAGE ERROR DETAILS ===");
+      console.log("Error object:", JSON.stringify(error, null, 2));
+      console.log("Post ID:", post._id);
+      console.log("Image URL:", post.imageUrl);
+      console.log("==========================");
+      setPostState({ has_image_error: true });
+    },
+    [post._id, post.imageUrl]
+  );
 
   /* Render Methods */
   const renderAuthorSection = () => (
@@ -133,6 +155,11 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
     </View>
   );
 
+  /*
+   * DOCU: Renders the post image along with like, comment, and bookmark options.
+   * Last Updated At: October 10 2025
+   * @author Kyle
+   */
   const renderPostWithInfo = () => (
     <View className="flex-col px-1">
       <Image
@@ -141,12 +168,13 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
             ? require("@/assets/background/def-img.jpg")
             : { uri: post.imageUrl }
         }
-        placeholder={{ blurhash: "LEHC4WWB2yk8pyoJadR*.7kCMdnj" }}
+        placeholder={{ blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj" }}
         style={{ width: width, height: width }}
         contentFit="cover"
         transition={200}
-        cachePolicy="memory-disk"
+        cachePolicy="none" // Changed from "memory-disk"
         onError={handleImageError}
+        recyclingKey={post._id} // Add unique key
       />
 
       <View className="flex-row justify-between items-center px-2 py-4">
