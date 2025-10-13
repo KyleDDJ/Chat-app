@@ -34,9 +34,8 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   const { width } = Dimensions.get("window");
   const [imageUrl, setImageUrl] = useState(post.imageUrl);
   const [imageError, setImageError] = useState(false);
-  const [imageKey, setImageKey] = useState(0); // Force re-render
+  const [imageKey, setImageKey] = useState(0);
 
-  // Debug logging
   useEffect(() => {
     console.log("=== POSTS COMPONENT ===");
     console.log("Post ID:", post._id);
@@ -47,12 +46,11 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
     console.log("======================");
   }, [post._id, post.imageUrl]);
 
-  // Update imageUrl when post.imageUrl changes
   useEffect(() => {
     if (post.imageUrl && post.imageUrl !== imageUrl) {
       setImageUrl(post.imageUrl);
       setImageError(false);
-      setImageKey(prev => prev + 1); // Force image reload
+      setImageKey(prev => prev + 1);
     }
   }, [post.imageUrl]);
 
@@ -96,14 +94,17 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
     }
   };
 
-  const handleImageError = useCallback((error: any) => {
-    console.log("=== IMAGE LOAD ERROR ===");
-    console.log("Error:", JSON.stringify(error, null, 2));
-    console.log("Post ID:", post._id);
-    console.log("Attempted URL:", imageUrl);
-    console.log("=======================");
-    setImageError(true);
-  }, [post._id, imageUrl]);
+  const handleImageError = useCallback(
+    (error: any) => {
+      console.log("=== IMAGE LOAD ERROR ===");
+      console.log("Error:", JSON.stringify(error, null, 2));
+      console.log("Post ID:", post._id);
+      console.log("Attempted URL:", imageUrl);
+      console.log("=======================");
+      setImageError(true);
+    },
+    [post._id, imageUrl]
+  );
 
   const renderAuthorSection = () => (
     <View className="flex-row items-center justify-between p-3">
@@ -158,8 +159,8 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
           onError={handleImageError}
         />
       ) : (
-        <View 
-          style={{ width: width, height: width }} 
+        <View
+          style={{ width: width, height: width }}
           className="bg-surface justify-center items-center"
         >
           <Ionicons name="image-outline" size={48} color={COLORS.grey} />

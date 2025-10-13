@@ -134,16 +134,15 @@ const ProfileScreen: React.FC = () => {
           numColumns={3}
           scrollEnabled={false}
           renderItem={({ item }) => (
-            <TouchableOpacity className="flex-1/3 aspect-square p-[1px]">
-              {/* todo: rendering image (add fallback or blurhash)
-               * fix fix
-               */}
+            <TouchableOpacity
+              className="flex-1/3 aspect-square p-[1px]"
+              onPress={() => setSelectedPost(item)}
+            >
               <Image
                 source={item.imageUrl}
-                className="flex-1"
                 contentFit="cover"
                 transition={200}
-                style={{ flex: 1 }}
+                style={{ flex: 1, width: 135, height: 135 }}
               />
             </TouchableOpacity>
           )}
@@ -171,7 +170,6 @@ const ProfileScreen: React.FC = () => {
                     <Ionicons name="close" size={24} color={COLORS.white} />
                   </TouchableOpacity>
                 </View>
-
                 <View className="mb-4">
                   <Text className="text-sm text-gray-300 mb-1">Name</Text>
                   <TextInput
@@ -199,8 +197,6 @@ const ProfileScreen: React.FC = () => {
                     textAlignVertical="top"
                   />
                 </View>
-
-                {/* Save Button */}
                 <TouchableOpacity
                   className="bg-primary rounded-xl py-3"
                   onPress={handleSaveProfile}
@@ -214,7 +210,6 @@ const ProfileScreen: React.FC = () => {
           </TouchableWithoutFeedback>
         </Modal>
 
-        {/* View image post */}
         <Modal
           visible={!!selected_post}
           animationType="fade"
@@ -225,18 +220,15 @@ const ProfileScreen: React.FC = () => {
             {selected_post && (
               <View className="bg-background max-h-[90%]">
                 <View className="flex-row items-center justify-end p-3 border-b border-surface/30 bg-background/95">
-                  <TouchableOpacity>
+                  <TouchableOpacity onPress={() => setSelectedPost(null)}>
                     <Ionicons name="close" size={24} color={COLORS.white} />
                   </TouchableOpacity>
                 </View>
 
                 <Image
                   source={selected_post.imageUrl}
-                  cachePolicy={"memory-disk"}
-                  style={{
-                    width: width,
-                    height: height,
-                  }}
+                  cachePolicy="memory-disk"
+                  style={{ width: 450, height: 450 }}
                 />
               </View>
             )}
