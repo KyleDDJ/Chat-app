@@ -10,7 +10,13 @@ export default function NotificationItem({ notification }: any) {
     <View className="flex-row items-center justify-between mb-4">
       <View className="flex-1 flex-row items-center mr-2">
         {/* todo: fix Link */}
-        <Link href={`/notification`} asChild>
+        <Link
+          href={{
+            pathname: "/user/[id]",
+            params: { id: notification.sender._id },
+          }}
+          asChild
+        >
           <TouchableOpacity>
             <Image
               source={{ uri: notification.sender.image }}
@@ -22,6 +28,7 @@ export default function NotificationItem({ notification }: any) {
                 borderWidth: 2,
                 borderColor: COLORS.surface,
               }}
+              placeholder={{ blurhash: "LEHC4WWB2yk8pyoJadR*.7kCMdnj" }}
               contentFit="cover"
               transition={250}
             />
@@ -47,7 +54,13 @@ export default function NotificationItem({ notification }: any) {
 
         <View className="flex-1">
           {/* todo: fix Link */}
-          <Link href={`/profile`} asChild>
+          <Link
+            href={{
+              pathname: "/user/[id]",
+              params: { id: notification.sender._id },
+            }}
+            asChild
+          >
             <TouchableOpacity>
               <Text className="text-white font-semibold mb-1 text-l">
                 {notification.sender.username}

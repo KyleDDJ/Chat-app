@@ -53,8 +53,8 @@ const ProfileScreen: React.FC = () => {
 
   function NoPostsFound() {
     return (
-      <View className="flex-1 bg-background justify-center items-center">
-        <Ionicons name="images-outline" size={48} color={COLORS.primary} />
+      <View className="flex-1 bg-background mt-10 justify-center items-center">
+        <Ionicons name="images-outline" size={48} color={COLORS.grey} />
         <Text className="text-[20px] text-white mt-2">No posts yet</Text>
       </View>
     );

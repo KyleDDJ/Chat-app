@@ -128,7 +128,17 @@ const Posts: React.FC<PostsProps> = ({ post }) => {
   /* Render Methods */
   const renderAuthorSection = () => (
     <View className={authorContainerStyles}>
-      <Link href={"/(tabs)/notification"} asChild>
+      <Link
+        href={
+          currentUser?._id === post.author._id
+            ? "/(tabs)/profile"
+            : {
+                pathname: "/user/[id]",
+                params: { id: post.author._id },
+              }
+        }
+        asChild
+      >
         <TouchableOpacity className={authorTouchableStyles}>
           <Image
             source={{ uri: post?.author?.image }}
