@@ -199,7 +199,7 @@ export const getPostsByUser = query({
     const postsWithUrls = await Promise.all(
       posts.map(async (post) => ({
         ...post,
-        imageUrl: (await ctx.storage.getUrl(post.storageId))!,
+        imageUrl: (await ctx.storage.getUrl(post.storageId)) || "",
       }))
     );
 

@@ -39,14 +39,10 @@ export default function NotificationItem({ notification }: any) {
                 <Ionicons
                   name="person-add"
                   size={16}
-                  color={COLORS.light_green}
-                />
-              ) : (
-                <Ionicons
-                  name="chatbubble"
-                  size={16}
                   color={COLORS.secondary}
                 />
+              ) : (
+                <Ionicons name="chatbubble" size={16} color={COLORS.primary} />
               )}
             </View>
           </TouchableOpacity>

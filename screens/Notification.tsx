@@ -1,5 +1,5 @@
 import { Loader } from "@/components/Loader";
-import Notification from "@/components/Notifcation";
+import Notif from "@/components/Notif";
 import { COLORS } from "@/constants/Colors";
 import { api } from "@/convex/_generated/api";
 import { Ionicons } from "@expo/vector-icons";
@@ -43,7 +43,7 @@ const NotificationScreen: React.FC = () => {
       </View>
       <FlatList
         data={notification}
-        renderItem={({ item }) => <Notification notification={item} />}
+        renderItem={({ item }) => <Notif notification={item} />}
         keyExtractor={item => item._id}
         contentContainerStyle={{ padding: 16 }}
         ListEmptyComponent={renderEmptyNotfication}
