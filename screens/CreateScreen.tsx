@@ -1,3 +1,13 @@
+/**
+ * DOCU: CreateScreen component for handling new post creation.
+ * Allows users to pick an image, write a caption, and upload posts
+ * to Convex storage. Integrates with Clerk for user identity and
+ * uses Convex mutations for upload + creation.
+ *
+ * Last Updated At: October 14, 2025
+ * @author Kyle
+ */
+
 import { COLORS } from "@/constants/Colors";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/clerk-expo";
@@ -20,15 +30,25 @@ import {
 } from "react-native";
 
 const CreateScreen: React.FC = () => {
+  /*
+   * DOCU: Initialize router and user from Clerk.
+   * Also sets up local component states for caption, image, and sharing status.
+   * Last Updated At: October 14, 2025
+   * @author Kyle
+   */
   const router = useRouter();
   const { user } = useUser();
-
   const [caption, setCaption] = useState("");
   const [selected_image, setSelectedImage] = useState<string | null>(null);
   const [is_sharing, setIsSharing] = useState(false);
-
   const { width } = Dimensions.get("window");
 
+  /*
+   * DOCU: Opens the user's image library to select an image.
+   * Uses expo-image-picker to handle image selection.
+   * Last Updated At: October 14, 2025
+   * @author Kyle
+   */
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: "images",
@@ -40,9 +60,26 @@ const CreateScreen: React.FC = () => {
     if (!result.canceled) setSelectedImage(result.assets[0].uri);
   };
 
+  /*
+   * DOCU: Convex mutations used for:
+   * - generateUploadUrl: retrieves upload URL for Convex file storage.
+   * - createPost: creates a new post document with uploaded image + caption.
+   * Last Updated At: October 14, 2025
+   * @author Kyle
+   */
   const generateUploadUrl = useMutation(api.posts.generateUploadUrl);
   const createPost = useMutation(api.posts.createPost);
 
+  /*
+   * DOCU: Handles full upload and post creation flow.
+   * 1. Generates Convex upload URL
+   * 2. Uploads selected image as a Blob
+   * 3. Creates post record in Convex DB
+   * 4. Resets state and navigates back to tabs
+   * Includes full error handling and state toggling.
+   * Last Updated At: October 14, 2025
+   * @author Kyle
+   */
   const handleShare = async () => {
     if (!selected_image) return;
 
@@ -56,9 +93,7 @@ const CreateScreen: React.FC = () => {
 
       const uploadResponse = await fetch(uploadUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": imageBlob.type || "image/jpeg",
-        },
+        headers: { "Content-Type": imageBlob.type || "image/jpeg" },
         body: imageBlob,
       });
 
@@ -67,15 +102,12 @@ const CreateScreen: React.FC = () => {
       }
 
       const { storageId } = await uploadResponse.json();
-
       console.log("Upload successful, storageId:", storageId);
 
-      // Create the post
       await createPost({ storageId, caption });
 
       setSelectedImage(null);
       setCaption("");
-
       router.push("/(tabs)");
     } catch (error) {
       console.error("Error sharing post:", error);
@@ -85,6 +117,12 @@ const CreateScreen: React.FC = () => {
     }
   };
 
+  /*
+   * DOCU: Displays when user hasn't selected an image yet.
+   * Shows a simple header and “select image” prompt.
+   * Last Updated At: October 14, 2025
+   * @author Kyle
+   */
   const renderNoSelectedImage = () => {
     if (!selected_image) {
       return (
@@ -111,6 +149,15 @@ const CreateScreen: React.FC = () => {
     }
   };
 
+  /*
+   * DOCU: Displays full post creation UI when image is selected.
+   * Includes:
+   * - Image preview with "Change" option
+   * - Caption input
+   * - Share button with loading state
+   * Last Updated At: October 14, 2025
+   * @author Kyle
+   */
   const renderSelectedImage = () => {
     if (selected_image) {
       return (
@@ -119,6 +166,7 @@ const CreateScreen: React.FC = () => {
           className="flex-1 w-full bg-background"
           keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
         >
+          {/*  Header  */}
           <View className="flex-row items-center justify-between px-4 py-3 border-b border-surface">
             <TouchableOpacity
               onPress={() => {
@@ -153,6 +201,7 @@ const CreateScreen: React.FC = () => {
             </TouchableOpacity>
           </View>
 
+          {/*  Scroll Body  */}
           <ScrollView
             contentContainerStyle={{ flexGrow: 1 }}
             bounces={false}
@@ -160,6 +209,7 @@ const CreateScreen: React.FC = () => {
             contentOffset={{ x: 0, y: 100 }}
           >
             <View className={`${is_sharing ? "opacity-70" : ""} flex-1`}>
+              {/*  Image Preview  */}
               <View
                 className="w-full"
                 style={{ height: width, backgroundColor: COLORS.surface }}
@@ -186,6 +236,7 @@ const CreateScreen: React.FC = () => {
                 </TouchableOpacity>
               </View>
 
+              {/*  Caption Input  */}
               <View className="p-4 flex-1">
                 <View className="flex-row items-start">
                   <Image
@@ -211,6 +262,12 @@ const CreateScreen: React.FC = () => {
     }
   };
 
+  /*
+   * DOCU: Combines both render states — empty and selected image views.
+   * Uses conditional rendering based on selected_image.
+   * Last Updated At: October 14, 2025
+   * @author Kyle
+   */
   return (
     <View className="flex-1 items-center justify-center bg-surface">
       {renderNoSelectedImage()}
