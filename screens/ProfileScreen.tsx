@@ -133,9 +133,9 @@ const ProfileScreen: React.FC = () => {
           </View>
 
           <View className="flex-row items-center gap-2">
-            <Ionicons name="logo-facebook" size={20} color={COLORS.white} />
+            <FontAwesome name="envelope" size={18} color={COLORS.white} />
             <Text className="text-[13px] font-bold text-white">
-              Kyle De Jesus
+              {currentUser.email}
             </Text>
           </View>
         </View>
@@ -191,59 +191,73 @@ const ProfileScreen: React.FC = () => {
           animationType="slide"
           transparent={true}
           onRequestClose={() => setIsEditModalVisible(false)}
-          style={{ borderTopWidth: 2, borderTopColor: COLORS.primary }}
         >
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <KeyboardAvoidingView
               behavior={Platform.OS === "ios" ? "padding" : "height"}
-              className="flex-1 justify-end bg-[rgba(0,0,0,0.6)]"
+              keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
+              className="flex-1 bg-[rgba(0,0,0,0.6)] justify-end"
             >
-              <View className="bg-background rounded-t-2xl p-5 h-1/2">
-                <View className="flex-row items-center justify-between mb-4 border-b  border-surface pb-2">
-                  <Text className="text-xl font-jet text-white">
-                    Edit Profile
-                  </Text>
-                  <TouchableOpacity
-                    onPress={() => setIsEditModalVisible(false)}
-                  >
-                    <Ionicons name="close" size={24} color={COLORS.white} />
-                  </TouchableOpacity>
-                </View>
-                <View className="mb-4">
-                  <Text className="text-sm text-gray-300 mb-1">Name</Text>
-                  <TextInput
-                    className="border bg-surface border-surface rounded-lg px-3 py-4 text-white"
-                    value={edited_profile.fullname}
-                    onChangeText={text =>
-                      setEditedProfile(prev => ({ ...prev, fullname: text }))
-                    }
-                    placeholder="Enter name"
-                    placeholderTextColor={COLORS.grey}
-                  />
-                </View>
-
-                <View className="mb-6">
-                  <Text className="text-sm text-gray-300 mb-1">Bio</Text>
-                  <TextInput
-                    className="border bg-surface border-surface rounded-lg px-3 py-2 text-white h-24"
-                    value={edited_profile.bio}
-                    onChangeText={text =>
-                      setEditedProfile(prev => ({ ...prev, bio: text }))
-                    }
-                    multiline
-                    numberOfLines={4}
-                    placeholderTextColor={COLORS.grey}
-                    textAlignVertical="top"
-                  />
-                </View>
-                <TouchableOpacity
-                  className="bg-primary rounded-xl py-3"
-                  onPress={handleSaveProfile}
+              <View className="bg-background rounded-t-2xl p-5 max-h-[90%]">
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{
+                    flexGrow: 1,
+                    justifyContent: "flex-start",
+                  }}
                 >
-                  <Text className="text-white text-center font-jet text-base">
-                    Save Changes
-                  </Text>
-                </TouchableOpacity>
+                  <View className="flex-row items-center justify-between mb-4 border-b border-surface pb-2">
+                    <Text className="text-xl font-jet text-white">
+                      Edit Profile
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => setIsEditModalVisible(false)}
+                    >
+                      <Ionicons name="close" size={24} color={COLORS.white} />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View className="mb-4">
+                    <Text className="text-sm text-gray-300 mb-1">Name</Text>
+                    <TextInput
+                      className="border bg-surface border-surface rounded-lg px-3 py-4 text-white"
+                      value={edited_profile.fullname}
+                      onChangeText={text =>
+                        setEditedProfile(prev => ({ ...prev, fullname: text }))
+                      }
+                      placeholder="Enter name"
+                      placeholderTextColor={COLORS.grey}
+                      returnKeyType="done"
+                    />
+                  </View>
+
+                  <View className="mb-6">
+                    <Text className="text-sm text-gray-300 mb-1">Bio</Text>
+                    <TextInput
+                      className="border bg-surface border-surface rounded-lg px-3 py-2 text-white h-24"
+                      value={edited_profile.bio}
+                      onChangeText={text =>
+                        setEditedProfile(prev => ({ ...prev, bio: text }))
+                      }
+                      multiline
+                      numberOfLines={4}
+                      placeholder="Enter bio"
+                      placeholderTextColor={COLORS.grey}
+                      textAlignVertical="top"
+                      returnKeyType="done"
+                    />
+                  </View>
+
+                  <TouchableOpacity
+                    className="bg-primary rounded-xl py-3 mt-2"
+                    onPress={handleSaveProfile}
+                  >
+                    <Text className="text-white text-center font-jet text-base">
+                      Save Changes
+                    </Text>
+                  </TouchableOpacity>
+                </ScrollView>
               </View>
             </KeyboardAvoidingView>
           </TouchableWithoutFeedback>

@@ -19,7 +19,6 @@ const NotificationScreen: React.FC = () => {
     </View>
   );
 
-  /* Conditional states */
   if (notification === undefined) {
     return (
       <SafeAreaView className="flex-1 bg-background justify-center items-center">
@@ -39,7 +38,7 @@ const NotificationScreen: React.FC = () => {
   return (
     <View className="flex-1 bg-background">
       <View className="px-4 py-3 border-b border-surface w-full">
-        <Text className="text-[24px] font-jet text-primary">Notifications</Text>
+        <Text className="text-[24px] font-jet text-white">Notifications</Text>
       </View>
       <FlatList
         data={notification}

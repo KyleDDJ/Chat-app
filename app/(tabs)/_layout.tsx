@@ -66,9 +66,9 @@ export default function TabLayout() {
         name="profile"
         options={{
           headerShown: false,
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ size, color, focused }) => (
             <ProfileTabIcon
-              size={30}
+              size={size}
               color={focused ? COLORS.primary : color}
             />
           ),

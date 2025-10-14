@@ -67,7 +67,7 @@ export default function CommentsModal({
           marginTop: Platform.OS === "ios" ? 44 : 0,
         }}
       >
-        <View className="flex-row items-center px-4 h-14 border-b border-surface justify-between">
+        <View className="flex-row items-center px-4 h-14 border-b border-gray-400 justify-between">
           <TouchableOpacity onPress={onClose}>
             <Ionicons name="close" size={24} color={COLORS.white} />
           </TouchableOpacity>
@@ -93,7 +93,7 @@ export default function CommentsModal({
           />
         )}
 
-        <View className="flex-row items-center px-2 py-4 border-t border-t-[1px] border-t-gray-400 bg-surface">
+        <View className="flex-row items-center px-4 py-4 border-t border-t-[1px] border-t-gray-400 bg-surface">
           <Image
             source={{ uri: user?.imageUrl }}
             style={{ width: 25, height: 25, borderRadius: 18, marginRight: 10 }}
