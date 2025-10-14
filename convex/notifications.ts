@@ -53,6 +53,22 @@ export const getNotifications = query({
       })
     );
 
-    return notificationsWithInfo.filter((n) => n !== null);
+    const validNotifications = notificationsWithInfo.filter((n) => n !== null);
+
+    const now = Date.now();
+    const fewDaysAgo = now - 24 * 60 * 60 * 1000;
+
+    const todayNotifications = validNotifications.filter(
+      (n) => n._creationTime >= fewDaysAgo
+    );
+
+    const oldNotifications = validNotifications.filter(
+      (n) => n._creationTime < fewDaysAgo
+    );
+
+    return {
+      today: todayNotifications,
+      old: oldNotifications,
+    };
   },
 });

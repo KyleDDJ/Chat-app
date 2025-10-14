@@ -4,9 +4,11 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "convex/react";
+import { GenericId } from "convex/values";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
+  Dimensions,
   FlatList,
   Pressable,
   ScrollView,
@@ -35,6 +37,21 @@ export default function UserProfileScreen() {
   };
 
   if (!profile || !posts || isFollowing === undefined) return <Loader />;
+
+  function setSelectedPost(item: {
+    imageUrl: string;
+    _id: GenericId<"posts">;
+    _creationTime: number;
+    caption?: string | undefined;
+    comments: number;
+    userId: GenericId<"users">;
+    storageId: GenericId<"_storage">;
+    likes: number;
+  }): void {
+    throw new Error("Function not implemented.");
+  }
+
+  const { width } = Dimensions.get("window");
 
   return (
     <View className="flex-1 bg-background">
@@ -117,13 +134,19 @@ export default function UserProfileScreen() {
               numColumns={3}
               scrollEnabled={false}
               renderItem={({ item }) => (
-                <TouchableOpacity className="flex-1/3 aspect-square p-[1px]">
+                <TouchableOpacity
+                  className="flex-1/3 aspect-square p-[1px]"
+                  onPress={() => setSelectedPost(item)}
+                >
                   <Image
                     source={item.imageUrl}
-                    className="flex-1"
                     contentFit="cover"
                     transition={200}
-                    cachePolicy="memory-disk"
+                    style={{
+                      flex: 1,
+                      width: width * 0.33,
+                      height: width * 0.33,
+                    }}
                   />
                 </TouchableOpacity>
               )}

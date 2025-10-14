@@ -4,17 +4,17 @@ import { COLORS } from "@/constants/Colors";
 import { api } from "@/convex/_generated/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "convex/react";
-import { FlatList, Text, View } from "react-native";
+import { SectionList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const NotificationScreen: React.FC = () => {
   const notification = useQuery(api.notifications.getNotifications);
 
-  const renderEmptyNotfication = () => (
+  const renderEmptyNotification = () => (
     <View className="flex-1 justify-center items-center bg-background">
       <Ionicons name="notifications-outline" size={64} color={COLORS.primary} />
       <Text className="text-lg text-primary font-jet">
-        No Nofitications Yet
+        No Notifications Yet
       </Text>
     </View>
   );
@@ -27,10 +27,26 @@ const NotificationScreen: React.FC = () => {
     );
   }
 
-  if (notification.length === 0) {
+  const sections = [];
+
+  if (notification.today && notification.today.length > 0) {
+    sections.push({
+      title: "Today",
+      data: notification.today,
+    });
+  }
+
+  if (notification.old && notification.old.length > 0) {
+    sections.push({
+      title: "Yesterday",
+      data: notification.old,
+    });
+  }
+
+  if (sections.length === 0) {
     return (
       <SafeAreaView className="flex-1 bg-background">
-        {renderEmptyNotfication()}
+        {renderEmptyNotification()}
       </SafeAreaView>
     );
   }
@@ -40,12 +56,17 @@ const NotificationScreen: React.FC = () => {
       <View className="px-4 py-3 border-b border-surface w-full">
         <Text className="text-[24px] font-jet text-white">Notifications</Text>
       </View>
-      <FlatList
-        data={notification}
+      <SectionList
+        sections={sections}
         renderItem={({ item }) => <Notif notification={item} />}
+        renderSectionHeader={({ section: { title } }) => (
+          <View className="px-4 py-3 bg-background">
+            <Text className="text-lg font-semibold text-gray-400">{title}</Text>
+          </View>
+        )}
         keyExtractor={item => item._id}
-        contentContainerStyle={{ padding: 16 }}
-        ListEmptyComponent={renderEmptyNotfication}
+        contentContainerStyle={{ paddingBottom: 16 }}
+        stickySectionHeadersEnabled={true}
         showsVerticalScrollIndicator={false}
       />
     </View>
