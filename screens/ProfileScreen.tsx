@@ -3,7 +3,7 @@ import { COLORS } from "@/constants/Colors";
 import { api } from "@/convex/_generated/api";
 import { Doc } from "@/convex/_generated/dataModel";
 import { useAuth } from "@clerk/clerk-expo";
-import { Ionicons } from "@expo/vector-icons";
+import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "convex/react";
 import { Image } from "expo-image";
 import React, { useState } from "react";
@@ -49,7 +49,7 @@ const ProfileScreen: React.FC = () => {
     return <Loader />;
   }
 
-  const { width, height } = Dimensions.get("window");
+  const { width } = Dimensions.get("window");
 
   function NoPostsFound() {
     return (
@@ -63,10 +63,17 @@ const ProfileScreen: React.FC = () => {
   return (
     <View className="flex-1 bg-background">
       <View className="flex-row justify-between items-center px-4 py-3 border-b border-surface w-full">
-        <View className="flex-row">
-          <Text className="text-[24px] font-jet text-primary">
-            {currentUser.username}
+        <View className="flex-row items-center gap-2 justify-center">
+          <Ionicons name="lock-closed-outline" size={20} color={COLORS.white} />
+          <Text className="text-2xl font-jet text-white">
+            {edited_profile.fullname}
           </Text>
+          <Ionicons
+            name="chevron-down-outline"
+            size={16}
+            color={COLORS.white}
+          />
+          <FontAwesome name="circle" size={10} color={COLORS.red} />
         </View>
         <View>
           <TouchableOpacity onPress={() => signOut()}>
@@ -79,11 +86,13 @@ const ProfileScreen: React.FC = () => {
           <View className="flex-row items-center justify-between mb-4">
             <Image
               source={currentUser.image}
-              style={{ width: 80, height: 80, borderRadius: 40 }}
+              style={{
+                width: width * 0.2,
+                height: width * 0.2,
+                borderRadius: width * 0.1,
+              }}
               contentFit="cover"
-              transition={200}
             />
-
             <View className="flex-row justify-around flex-1 ml-6">
               <View className="items-center">
                 <Text className="text-[17px] font-bold text-white">
@@ -115,14 +124,39 @@ const ProfileScreen: React.FC = () => {
           )}
         </View>
 
+        <View className="p-4 flex-row gap-4">
+          <View className="flex-row items-center gap-2">
+            <Ionicons name="at-circle-outline" size={20} color={COLORS.white} />
+            <Text className="text-[13px] font-bold text-white">
+              {currentUser.username}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center gap-2">
+            <Ionicons name="logo-facebook" size={20} color={COLORS.white} />
+            <Text className="text-[13px] font-bold text-white">
+              Kyle De Jesus
+            </Text>
+          </View>
+        </View>
+
         <View className="flex-row p-2 gap-2 mt-2">
           <TouchableOpacity
-            className="flex-1 bg-surface p-4 rounded-lg items-center"
+            className="flex-1 bg-surface p-2 rounded-lg items-center justify-center"
             onPress={() => setIsEditModalVisible(true)}
           >
-            <Text className="text-white font-bold">Edit Profile</Text>
+            <Text className="text-white font-semibold text-center">
+              Edit Profile
+            </Text>
           </TouchableOpacity>
-          <TouchableOpacity className="bg-surface p-4 rounded-lg items-center ">
+
+          <TouchableOpacity className="flex-1 bg-surface p-2 rounded-lg items-center justify-center">
+            <Text className="text-white font-semibold text-center">
+              Share Profile
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity className="bg-surface p-2 rounded-lg items-center justify-center">
             <Ionicons name="share-outline" size={20} color={COLORS.white} />
           </TouchableOpacity>
         </View>
@@ -142,7 +176,11 @@ const ProfileScreen: React.FC = () => {
                 source={item.imageUrl}
                 contentFit="cover"
                 transition={200}
-                style={{ flex: 1, width: 135, height: 135 }}
+                style={{
+                  flex: 1,
+                  width: width * 0.33,
+                  height: width * 0.33,
+                }}
               />
             </TouchableOpacity>
           )}
@@ -153,6 +191,7 @@ const ProfileScreen: React.FC = () => {
           animationType="slide"
           transparent={true}
           onRequestClose={() => setIsEditModalVisible(false)}
+          style={{ borderTopWidth: 2, borderTopColor: COLORS.primary }}
         >
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <KeyboardAvoidingView
@@ -160,7 +199,7 @@ const ProfileScreen: React.FC = () => {
               className="flex-1 justify-end bg-[rgba(0,0,0,0.6)]"
             >
               <View className="bg-background rounded-t-2xl p-5 h-1/2">
-                <View className="flex-row items-center justify-between mb-4 border-b border-surface pb-2">
+                <View className="flex-row items-center justify-between mb-4 border-b  border-surface pb-2">
                   <Text className="text-xl font-jet text-white">
                     Edit Profile
                   </Text>
@@ -228,7 +267,7 @@ const ProfileScreen: React.FC = () => {
                 <Image
                   source={selected_post.imageUrl}
                   cachePolicy="memory-disk"
-                  style={{ width: 450, height: 450 }}
+                  style={{ width: width * 1, height: width * 1 }}
                 />
               </View>
             )}

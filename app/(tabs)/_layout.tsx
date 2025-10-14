@@ -1,3 +1,4 @@
+import { ProfileTabIcon } from "@/components/ProfileTabIcon";
 import { COLORS } from "@/constants/Colors";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -65,8 +66,11 @@ export default function TabLayout() {
         name="profile"
         options={{
           headerShown: false,
-          tabBarIcon: ({ size, color }) => (
-            <Ionicons name="person-circle-outline" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <ProfileTabIcon
+              size={30}
+              color={focused ? COLORS.primary : color}
+            />
           ),
         }}
       />

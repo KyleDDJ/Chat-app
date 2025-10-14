@@ -3,13 +3,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { formatDistanceToNow } from "date-fns";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Dimensions, Text, TouchableOpacity, View } from "react-native";
+
+const { width } = Dimensions.get("window");
 
 export default function NotificationItem({ notification }: any) {
   return (
     <View className="flex-row items-center justify-between mb-4">
       <View className="flex-1 flex-row items-center mr-2">
-        {/* todo: fix Link */}
         <Link
           href={{
             pathname: "/user/[id]",
@@ -21,8 +22,8 @@ export default function NotificationItem({ notification }: any) {
             <Image
               source={{ uri: notification.sender.image }}
               style={{
-                width: 50,
-                height: 50,
+                width: width * 0.13,
+                height: width * 0.13,
                 borderRadius: 25,
                 marginRight: 12,
                 borderWidth: 2,
@@ -49,7 +50,6 @@ export default function NotificationItem({ notification }: any) {
         </Link>
 
         <View className="flex-1">
-          {/* todo: fix Link */}
           <Link
             href={{
               pathname: "/user/[id]",
@@ -80,7 +80,7 @@ export default function NotificationItem({ notification }: any) {
       {notification.post && (
         <Image
           source={{ uri: notification.post.imageUrl }}
-          style={{ width: 50, height: 50, borderRadius: 8 }}
+          style={{ width: width * 0.14, height: width * 0.14, borderRadius: 8 }}
           contentFit="cover"
           transition={250}
           placeholder={{ blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj" }}
